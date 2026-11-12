@@ -1,12 +1,12 @@
 # Device status stream for developer tools
 
-Run `python run_dashboard.py` to publish one device event and print the live row. The service reads `INFRAI_API_KEY` from the environment and uses Infrai's one-key realtime API for channel creation, publishing, and presence reads.
+I use `python run_dashboard.py` to publish a single device event and print the live row. The service pulls `INFRAI_API_KEY` from the environment and talks to Infrai's one-key realtime API for channel creation, publishing, and presence reads.
 
 ## The data path
 
-`run_dashboard.py` sends a `device.status` event containing `device_id`, `state`, `build`, `diagnostics`, and a stable `event_id`. `reduce_status` is the dashboard read model: the newest event becomes the visible row. The HTTP client decodes Infrai's `{ok, data, error, metadata}` envelope before handling status codes, and retries rate limits with backoff.
+`run_dashboard.py` sends a `device.status` event with `device_id`, `state`, `build`, `diagnostics`, and a stable `event_id`. `reduce_status` is the dashboard read model, where the newest event is the row you see. The HTTP client unwraps Infrai's `{ok, data, error, metadata}` envelope before it checks status codes, and it backs off and retries on rate limits.
 
-The example uses plain HTTP from Python, so there is no SDK dependency. Keep the server key in the process environment; only the service talks to the realtime endpoints.
+This example sticks to plain HTTP from Python, so there’s no SDK in the way. Keep the server key in the process environment. Only the service should call the realtime endpoints.
 
 ## Try it locally
 
@@ -24,15 +24,15 @@ pytest -q
 
 ## Files
 
-`src/device_dashboard.py` contains the typed event row, reducer, and thin realtime client. `run_dashboard.py` is the executable path; `tests/test_device_dashboard.py` checks that a later device event wins.
+`src/device_dashboard.py` holds the typed event row, reducer, and thin realtime client. `run_dashboard.py` is the executable path. `tests/test_device_dashboard.py` verifies that the later device event wins.
 
 ## Wiring it up for real: Device Status Realtime Dashboard
 
-Above is the happy path. The production checklist: The details below apply to Device Status Realtime Dashboard.
+What’s above is the happy path I used to get this shipping. The production checklist is below. These notes apply to Device Status Realtime Dashboard.
 
 **Account & key**
 
-**Device Status Realtime Dashboard:** Sign in once at the [Infrai console](https://infrai.cc) for a key; the same key and wallet span every capability, from any language over HTTP. Top-ups, autorecharge and usage live in the docs: https://docs.infrai.cc.
+**Device Status Realtime Dashboard:** Sign in once at the [Infrai console](https://infrai.cc) to get a key; you keep one key and one bill across every capability, and you can call it from any language over plain HTTP. Top-ups, autorecharge and usage are documented here: https://docs.infrai.cc.
 
 **Device Status Realtime Dashboard: Realtime**
 - **Device Status Realtime Dashboard:** Mint **short-lived client tokens server-side** (`POST /v1/realtime/token/issue`); never ship your project key to the browser.
